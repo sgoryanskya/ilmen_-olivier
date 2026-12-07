@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тайный Санта 2027 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0f3d2e;--green2:#16533f;--red:#b3122e;--gold:#e8c46a;--cream:#fff8ec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:var(--cream);
+ background:radial-gradient(ellipse at top,#1d5a44 0%,var(--green) 55%,#082419 100%);overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:40px 20px 60px;text-align:center}
+h1{font-family:Lobster,cursive;font-size:44px;color:var(--gold);text-shadow:0 3px 0 #0006;line-height:1.1}
+.sub{opacity:.85;margin:10px 0 28px;font-size:15px}
+.card{background:#ffffff10;border:1px solid #e8c46a55;border-radius:22px;padding:26px 20px;backdrop-filter:blur(4px);box-shadow:0 10px 40px #0005}
+.hello{font-size:20px;margin-bottom:6px}
+.hello b{color:var(--gold)}
+.reel{height:72px;overflow:hidden;border-radius:14px;margin:22px 0;background:var(--cream);color:var(--green);position:relative;
+ border:3px solid var(--gold);box-shadow:inset 0 8px 12px -6px #0004,inset 0 -8px 12px -6px #0004}
+.strip{will-change:transform}
+.strip div{height:66px;line-height:66px;font-family:Lobster,cursive;font-size:32px}
+button{font:700 18px Nunito,sans-serif;color:#fff;background:linear-gradient(#d21f3c,var(--red));border:0;border-radius:40px;
+ padding:15px 30px;box-shadow:0 5px 0 #6e0a1b,0 8px 20px #0006;cursor:pointer;width:100%}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #6e0a1b}
+button:disabled{opacity:.6}
+.ghost{background:none;box-shadow:none;border:1px solid #e8c46a88;color:var(--gold);font-size:15px;padding:11px;margin-top:12px}
+.result{display:none;animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.big{font-family:Lobster,cursive;font-size:40px;color:var(--gold);margin:6px 0 14px}
+.wish{display:block;margin:14px 0 4px;padding:13px;border-radius:14px;background:var(--cream);color:var(--green);font-weight:700;text-decoration:none}
+.info{font-size:14px;opacity:.85;margin-top:14px;line-height:1.6}
+.saved{font-size:13px;color:var(--gold);margin-bottom:8px}
+input{width:100%;padding:14px;border-radius:14px;border:2px solid var(--gold);font:16px Nunito;margin:14px 0;text-align:center}
+.err{color:#ffb3b3;font-size:14px;min-height:20px}
+.tree{font-size:56px;margin-bottom:8px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nm{font-size:17px;padding:16px 8px;border-radius:16px;background:var(--cream);color:var(--green);box-shadow:0 4px 0 #b9a77a,0 6px 14px #0004}
+.nm:active{box-shadow:0 1px 0 #b9a77a}
+.names .nm:last-child:nth-child(odd){grid-column:1/-1}
+.back{background:none;box-shadow:none;width:auto;padding:0 0 12px;font-size:14px;color:var(--gold);display:block;font-weight:400}
+html{-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:400px){main{padding:28px 14px calc(40px + env(safe-area-inset-bottom))}h1{font-size:36px}.tree{font-size:44px}
+ .card{padding:22px 16px}.big{font-size:34px}.strip div{font-size:27px}}
+footer{margin-top:26px;font-size:12px;opacity:.55}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+ <div class="tree">🎄</div>
+ <h1>Тайный Санта</h1>
+ <p class="sub" id="sub">Новогодний обмен подарками</p>
+
+ <div class="card" id="login" style="display:none">
+  <p class="hello">Привет! 🎅</p>
+  <p class="info" style="margin:0">Введи своё кодовое слово из личного сообщения</p>
+  <input id="code" placeholder="кодовое слово" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <div class="err" id="err"></div>
+  <button id="go">Войти</button>
+ </div>
+ </div>
+
+ <div class="card" id="draw" style="display:none">
+  <button class="back" id="back">← Назад</button>
+  <p class="hello">Привет, <b id="me"></b>! ✨</p>
+  <p class="info" style="margin:0">Жеребьёвка среди <span id="cnt"></span> участников. Результат сохраняется один раз.</p>
+  <div class="reel"><div class="strip" id="strip"></div></div>
+  <div id="pre"><button id="spin">🎁 Тянуть жребий</button></div>
+  <div class="result" id="res">
+   <div class="saved" id="savedNote" style="display:none">Твой результат уже сохранён</div>
+   <p>Ты — тайный Санта для</p>
+   <div class="big" id="to"></div>
+   <div id="wishBox"></div>
+   <p class="info" id="meta"></p>
+   <p class="info">🤫 Никому не говори, кто тебе выпал!</p>
+  </div>
+ </div>
+ <footer id="foot"></footer>
+</main>
+<script>
+const DATA = {"alias":{"вова":"vova","владимир":"vova","володя":"vova","вовa":"vova","илья":"ilya","илюша":"ilya","света":"sveta","светлана":"sveta","светик":"sveta","наташа":"natasha","наталья":"natasha","наталия":"natasha","натали":"natasha","соня в":"sonya-v","софья в":"sonya-v","софия в":"sonya-v","волынская":"sonya-v","софья волынская":"sonya-v","соня волынская":"sonya-v","софия волынская":"sonya-v","волынская софья":"sonya-v","соня г":"sonya-g","софья г":"sonya-g","софия г":"sonya-g","горянская":"sonya-g","софья горянская":"sonya-g","соня горянская":"sonya-g","софия горянская":"sonya-g","горянская софья":"sonya-g","костя":"kostya","константин":"kostya","костик":"kostya","софья":[["sonya-g","Соня Г."],["sonya-v","Соня В."]],"соня":[["sonya-g","Соня Г."],["sonya-v","Соня В."]],"софия":[["sonya-g","Соня Г."],["sonya-v","Соня В."]],"соф":[["sonya-g","Соня Г."],["sonya-v","Соня В."]]},"names":["Костя","Соня Г.","Вова","Илья","Света","Наташа","Соня В."],"e":{"cd16e8ab32ae5e256636":{"s":"DEXCR8/hwhKcov+I7Flj9A==","i":"J0TBb7oKNF3HJLeG","c":"JS4vgHP9A6BNUOhukpEz4aZvKOyL2kI7IQjZG3ezRhq+jvl3vLrVjLP4ryBHxzLr0qXZwTqv9reB4aBe6+RihOmVifboydLiAO8LmKPVu5dIzApAqeqtzM+Dxh2qt41cCtyQHe4UIj2lz+Q="},"9fbdb124e4b2883587c0":{"s":"dU5ob//izE46gQdrRT3SQg==","i":"f9b4j9TT2T1f7oRX","c":"cTnZxf6K8Q4Vm5wn1g3xNoFSUgde2bWZfcK8u8EzCqCR5lodjq6HPr51pifgIM2ikikKVrSxcE8mjnFVxE7bOmVVnp1TqfwjDD9zBk5crmygqS/RKQUy8Sag5L3Hh8xKzM/Dzw=="},"bd7ffeb6b1796410b029":{"s":"l/0yLykwawJPnr/jIxRyWA==","i":"i3EDUPoHSI5OeppP","c":"ElFeMg87OwojbXGWxD5XmHaQ+5mKLIuhcnSR5RR/KWe5xovP8FG/jGMaAGoJik+gO+M+UV6f3CmzGZ5Lf3/Fer8osGvQHKaVS2wrpOdsqITkRsvQsTr5uQKmeQ2XBp6sTinp5PMJhYI="},"71a4dfaa555c542a35a1":{"s":"p+8AbQ1ckKX8IIFeXWrvdA==","i":"0uHPcmfL981dJhOR","c":"usTypfjwLVCpcsYvpWeMU71uC+a/mOfohL8pUDnumGvV6hfUcg5DdPJhPk8MgrZDXX7gTdqu7kIstlZ60r4GSsRyZ+1zr1zvJdRyGUS+DwV++LKefxg1Lc9GC2nsPJvbdme3falTsN03"},"e93837c9faa1fabfbab6":{"s":"ocaQElV9/Rbz/ENg+HTo1A==","i":"R3Qdn1UEB1pn+aMe","c":"rH1+dIG7E9aSyd5sgk0Dc38BXLBIyRuXmUgFtVsXhZ0wPjvLgVuvRuBdFvoT6DSTDcg1T8idx2ci1etB6muw6BGyk3dVNkARMv4S6HWZuByr+5fRefEeFkO8Edw+ZhvULbK0PnIsRZwi8j833cXavJIZqrpKVyvZZ8Q="},"0fb9979bea7bd6e56c18":{"s":"qjZbXGadYXqtApaA1Pm6Xg==","i":"F+a9YlpsMrMl0wUo","c":"BhK8gytnl5fVlgS8gdAC+ynBSk0WVqN0GdvzUb7/Xs07BNLZvhJkK86F0LzV9fbhgEY1RpwYJss75swYEkQleH0kqyACdNOdYhpUuhIj5gcF/klGyZCpbL5eJdsTZGG0h55RktFD4w=="},"a5c5b09ddf037d7a80db":{"s":"UXDBz9fPZVpIKzHDUzeNnA==","i":"+Mdbxh0B3sEJteEL","c":"zZ3uG2l87dSjxxBIX42sdXi0dNIAcnLxpYz4wazbUqhij5e7FkhI+WKBEeXDUpBP/MBE3t627c+8FpJjk5jC/RCeEQ4x2XwsFLOaPbLcHd8NCBHRuJgiho3CJq0Zt/9z2JnzO3kXTdMyxkWEssahGcpmtZaaA94jkRf2Mtmq3fQp/PQqXCW8RVw="}},"budget":"","date":"","title":"проведена 06.12.2026"};
+
+// snow
+(()=>{const s=document.getElementById('snow');for(let i=0;i<40;i++){const f=document.createElement('div');f.className='flake';f.textContent=Math.random()<.5?'❄':'•';
+f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*16)+'px';f.style.animationDuration=(6+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';s.appendChild(f)}})();
+
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function sha(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function open(code){
+ 
+ const rec=DATA.e[(await sha('id:'+code)).slice(0,20)];
+ if(!rec)return null;
+ const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(rec.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(rec.i)},key,b64(rec.c));
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$('foot').textContent='Жеребьёвка: '+DATA.title;
+
+function buildStrip(target){
+ const names=DATA.names.filter(n=>n!==target.from);
+ const seq=[];for(let r=0;r<7;r++){const sh=[...names].sort(()=>Math.random()-.5);seq.push(...sh)}
+ seq.push(target.to);seq.push(names[0]);
+ $('strip').innerHTML=seq.map(n=>'<div>'+n+'</div>').join('');
+ return seq.length-2;
+}
+function showResult(p,saved){
+ $('pre').style.display='none';
+ $('to').textContent=p.to;
+ $('savedNote').style.display=saved?'block':'none';
+ $('wishBox').innerHTML=p.wish?'<a class="wish" target="_blank" rel="noopener" href="'+p.wish+'">🎀 Открыть вишлист</a>':'<p class="info">Вишлист пока не добавлен — загляни позже</p>';
+ $('meta').innerHTML=(DATA.budget?'💰 Бюджет: '+DATA.budget+'<br>':'')+(DATA.date?'📅 Обмен подарками: '+DATA.date:'');
+ $('res').style.display='block';
+}
+async function start(code){
+ const p=await open(code).catch(()=>null);
+ if(!p)return false;
+ $('login').style.display='none';$('draw').style.display='block';
+ $('me').textContent=p.from;$('cnt').textContent=DATA.names.length;
+ const idx=buildStrip(p);
+ const done=store.get('santa:'+code);
+ if(done){$('strip').style.transform='translateY(-'+idx*66+'px)';showResult(p,true);return true}
+ $('spin').onclick=()=>{
+  $('spin').disabled=true;
+  const st=$('strip');st.style.transition='transform 5.5s cubic-bezier(.12,.75,.15,1)';
+  st.style.transform='translateY(-'+idx*66+'px)';
+  setTimeout(()=>{store.set('santa:'+code,'1');showResult(p,false)},5700);
+ };
+ return true;
+}
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я ]/g,' ').replace(/\s+/g,' ').trim();
+const go=async()=>{$('err').textContent='';const v=norm($('code').value);if(!v)return;
+ if(!await start(v))$('err').textContent='Такого слова нет 😔 Проверь, как написано'};
+$('go').onclick=go;$('code').onkeydown=e=>{if(e.key==='Enter')go()};
+$('back').onclick=()=>{$('draw').style.display='none';$('res').style.display='none';$('pre').style.display='block';$('spin').disabled=false;
+ const st=$('strip');st.style.transition='none';st.style.transform='none';$('login').style.display='block'};
+$('login').style.display='block';
+</script>
+</body>
+</html>
